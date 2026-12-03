@@ -95,6 +95,42 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
   return copy;
 }
 
-export function pickQuizRound(count: number, random: () => number = Math.random): QuizQuestion[] {
-  return shuffle(QUIZ_QUESTIONS, random).slice(0, Math.min(count, QUIZ_QUESTIONS.length));
+export type QuizTopic = QuizQuestion['topic'];
+
+export interface QuizTopicInfo {
+  id: QuizTopic;
+  title: string;
+  subtitle: string;
+}
+
+export const QUIZ_TOPICS: readonly QuizTopicInfo[] = [
+  { id: 'quran', title: "Qur'on", subtitle: 'Suralar va oyatlar' },
+  { id: 'anbiyo', title: "Payg'ambarlar", subtitle: 'Anbiyolar qissalari' },
+  { id: 'sira', title: 'Siyrat', subtitle: "Payg'ambarimiz hayoti" },
+  { id: 'ibodat', title: 'Ibodat', subtitle: 'Namoz, ro\'za, zakot, haj' },
+  { id: 'aqida', title: 'Aqida', subtitle: 'Iymon asoslari' },
+  { id: 'tarix', title: 'Tarix', subtitle: 'Islom tarixi va olimlar' },
+];
+
+export function isQuizTopic(value: string): value is QuizTopic {
+  return QUIZ_TOPICS.some((topic) => topic.id === value);
+}
+
+/** Shuffles a question's options and remaps the correct answer index. */
+export function shuffleOptions(question: QuizQuestion, random: () => number = Math.random): QuizQuestion {
+  const order = shuffle([0, 1, 2] as const, random);
+  const options = order.map((index) => question.options[index]) as [string, string, string];
+  const answer = order.indexOf(question.answer) as 0 | 1 | 2;
+  return { ...question, options, answer };
+}
+
+export function countByTopic(topic: QuizTopic): number {
+  return QUIZ_QUESTIONS.filter((question) => question.topic === topic).length;
+}
+
+export function pickQuizRound(count: number, random: () => number = Math.random, topic?: QuizTopic): QuizQuestion[] {
+  const pool = topic ? QUIZ_QUESTIONS.filter((question) => question.topic === topic) : QUIZ_QUESTIONS;
+  return shuffle(pool, random)
+    .slice(0, Math.min(count, pool.length))
+    .map((question) => shuffleOptions(question, random));
 }

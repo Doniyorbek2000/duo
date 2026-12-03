@@ -7,6 +7,7 @@ import { DEFAULT_CITY_ID } from '@/lib/prayer';
 import type { Script } from '@/lib/translit';
 
 export type ThemePreference = 'system' | 'dark' | 'light';
+export type BeadSkin = 'wood' | 'jade' | 'lapis' | 'pearl' | 'gold' | 'crystal' | 'oltu';
 
 export interface Settings {
   script: Script;
@@ -21,6 +22,7 @@ export interface Settings {
   prayerMethod: PrayerMethodId;
   hijriOffset: number;
   haptics: boolean;
+  beadSkin: BeadSkin;
 }
 
 export interface AyahPointer {
@@ -39,7 +41,8 @@ export interface TasbihSession {
 export interface Stats {
   totalDhikr: number;
   daily: Record<string, number>;
-  istighfarSessions: number;
+  journeysCompleted: number;
+  journeyLog: Record<string, number>;
   namesCycles: number;
   quizPlayed: number;
   quizBest: number;
@@ -62,7 +65,7 @@ interface AppState {
   toggleFavoriteDua: (duaId: string) => void;
   recordDhikr: (amount?: number) => void;
   setTasbih: (patch: Partial<TasbihSession>) => void;
-  completeIstighfarSession: () => void;
+  completeJourney: (journeyId: string) => void;
   completeNamesCycle: () => void;
   recordQuiz: (score: number) => void;
   recordAyahListened: () => void;
@@ -82,12 +85,14 @@ export const DEFAULT_SETTINGS: Settings = {
   prayerMethod: 'uzbekistan',
   hijriOffset: 0,
   haptics: true,
+  beadSkin: 'jade',
 };
 
 const EMPTY_STATS: Stats = {
   totalDhikr: 0,
   daily: {},
-  istighfarSessions: 0,
+  journeysCompleted: 0,
+  journeyLog: {},
   namesCycles: 0,
   quizPlayed: 0,
   quizBest: 0,
@@ -140,8 +145,14 @@ export const useAppStore = create<AppState>()(
 
       setTasbih: (patch) => set((state) => ({ tasbih: { ...state.tasbih, ...patch } })),
 
-      completeIstighfarSession: () =>
-        set((state) => ({ stats: { ...state.stats, istighfarSessions: state.stats.istighfarSessions + 1 } })),
+      completeJourney: (journeyId) =>
+        set((state) => ({
+          stats: {
+            ...state.stats,
+            journeysCompleted: state.stats.journeysCompleted + 1,
+            journeyLog: { ...state.stats.journeyLog, [journeyId]: (state.stats.journeyLog[journeyId] ?? 0) + 1 },
+          },
+        })),
 
       completeNamesCycle: () =>
         set((state) => ({ stats: { ...state.stats, namesCycles: state.stats.namesCycles + 1 } })),

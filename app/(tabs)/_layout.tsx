@@ -42,7 +42,7 @@ export default function TabsLayout() {
           options={{
             title: tab.title,
             tabBarIcon: ({ color, focused, size }) => (
-              <Ionicons name={focused ? tab.iconActive : tab.icon} size={size - 2} color={color} />
+              <Ionicons name={focused ? tab.iconActive : tab.icon} size={size - 2} color={typeof color === 'string' ? color : undefined} />
             ),
           }}
         />

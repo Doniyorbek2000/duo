@@ -1,3 +1,4 @@
+import { createContext, createElement, useContext, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -89,11 +90,19 @@ export const FONTS = {
 export const RADIUS = { sm: 10, md: 16, lg: 22, xl: 28, pill: 999 } as const;
 export const SPACE = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
 
+const ForcedMode = createContext<Palette['mode'] | null>(null);
+
+/** Forces a palette for an immersive subtree (e.g. always-dark dhikr screens). */
+export function ForcePalette({ mode, children }: { mode: Palette['mode']; children: ReactNode }) {
+  return createElement(ForcedMode.Provider, { value: mode }, children);
+}
+
 export function usePalette(): Palette {
+  const forced = useContext(ForcedMode);
   const preference = useAppStore((state) => state.settings.theme);
   const system = useColorScheme();
-  const mode = preference === 'system' ? (system === 'light' ? 'light' : 'dark') : preference;
-  return mode === 'light' ? light : dark;
+  const preferred = preference === 'system' ? (system === 'light' ? 'light' : 'dark') : preference;
+  return (forced ?? preferred) === 'light' ? light : dark;
 }
 
 export const PALETTES = { dark, light } as const;

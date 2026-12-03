@@ -4,7 +4,10 @@ import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 're
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { AppText, ArabicText } from '@/components/AppText';
 import { BEAD_COUNT, BeadRing } from '@/components/BeadRing';
-import { Chip, IconButton, Screen } from '@/components/ui';
+import { BeadSkinPicker } from '@/components/BeadSkinPicker';
+import { Chip, IconButton, Screen, SectionTitle } from '@/components/ui';
+import { JourneyCard } from '@/components/JourneyCard';
+import { JOURNEYS } from '@/data/journeys';
 import { DHIKR_PRESETS, getPreset } from '@/data/dhikr';
 import { formatDuration } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
@@ -41,6 +44,8 @@ export default function TasbehScreen() {
   const setTasbih = useAppStore((state) => state.setTasbih);
   const recordDhikr = useAppStore((state) => state.recordDhikr);
   const totalDhikr = useAppStore((state) => state.stats.totalDhikr);
+  const beadSkin = useAppStore((state) => state.settings.beadSkin);
+  const [skinsOpen, setSkinsOpen] = useState(false);
   const todayCount = useTodayCount();
   const preset = getPreset(tasbih.presetId);
   const target = preset.id === 'erkin' ? tasbih.customTarget : preset.target;
@@ -117,8 +122,17 @@ export default function TasbehScreen() {
             {motivation(tasbih.count, target)}
           </AppText>
         </View>
-        <IconButton icon="refresh" accessibilityLabel="Qaytadan boshlash" onPress={reset} />
+        <View style={styles.topActions}>
+          <IconButton icon="color-palette" accessibilityLabel="Tasbeh toshini tanlash" active={skinsOpen} onPress={() => setSkinsOpen((value) => !value)} />
+          <IconButton icon="refresh" accessibilityLabel="Qaytadan boshlash" onPress={reset} />
+        </View>
       </View>
+
+      {skinsOpen ? (
+        <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(160)} style={styles.skins}>
+          <BeadSkinPicker />
+        </Animated.View>
+      ) : null}
 
       <ArabicText size={34} style={styles.dhikrArabic}>
         {preset.arabic}
@@ -155,7 +169,7 @@ export default function TasbehScreen() {
         onPress={onCount}
         style={[styles.ringWrap, { width: ringSize, height: ringSize }]}
       >
-        <BeadRing size={ringSize} filled={filled} pulse={tasbih.count > 0} dark={palette.mode === 'dark'} />
+        <BeadRing size={ringSize} filled={filled} pulse={tasbih.count > 0} dark={palette.mode === 'dark'} skin={beadSkin} />
         <View style={[StyleSheet.absoluteFill, styles.ringCenter]} pointerEvents="none">
           <Animated.Text style={[styles.count, { color: palette.text }, numberStyle]}>{tasbih.count}</Animated.Text>
           <AppText variant="caption" tone="muted">
@@ -194,6 +208,13 @@ export default function TasbehScreen() {
         <Stat label="Jami" value={totalDhikr.toLocaleString('ru-RU')} />
         <Stat label="Vaqt" value={formatDuration(elapsed)} />
       </View>
+
+      <SectionTitle title="Zikr sayohatlari" />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.journeys} contentContainerStyle={styles.journeyRow}>
+        {JOURNEYS.map((journey) => (
+          <JourneyCard key={journey.id} journey={journey} compact />
+        ))}
+      </ScrollView>
     </Screen>
   );
 }
@@ -213,6 +234,10 @@ function Stat({ label, value, accent = false }: { label: string; value: string; 
 
 const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: SPACE.md },
+  topActions: { flexDirection: 'row', gap: SPACE.sm },
+  skins: { marginTop: SPACE.md },
+  journeys: { marginHorizontal: -SPACE.lg },
+  journeyRow: { gap: SPACE.md, paddingHorizontal: SPACE.lg },
   pill: { flexShrink: 1, paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.pill, borderWidth: 1 },
   dhikrArabic: { marginTop: SPACE.lg },
   presetScroll: { marginHorizontal: -SPACE.lg, marginTop: SPACE.lg },

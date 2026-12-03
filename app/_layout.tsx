@@ -100,6 +100,7 @@ export default function RootLayout() {
           >
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="istighfar/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
+            <Stack.Screen name="journey/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="names/index" options={{ animation: 'fade' }} />
             <Stack.Screen name="quiz/play" options={{ animation: 'fade', gestureEnabled: false }} />
           </Stack>

@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { DUAS, DUA_CATEGORIES } from '../../src/data/duas.ts';
 import { ISTIGHFAR } from '../../src/data/istighfar.ts';
 import { DIVINE_NAMES } from '../../src/data/names.ts';
-import { QUIZ_QUESTIONS, pickQuizRound, shuffle } from '../../src/data/quiz.ts';
+import { QUIZ_QUESTIONS, QUIZ_TOPICS, pickQuizRound, shuffle, shuffleOptions } from '../../src/data/quiz.ts';
 import { DHIKR_PRESETS } from '../../src/data/dhikr.ts';
+import { JOURNEYS, totalCount } from '../../src/data/journeys.ts';
 import { SURAHS } from '../../src/data/surahs.generated.ts';
 
 const loadRows = (surah: number): [string, string][] =>
@@ -60,4 +61,37 @@ test('names, istighfar, presets, quiz', () => {
   const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const shuffled = shuffle([1, 2, 3, 4, 5], rng);
   assert.deepEqual([...shuffled].sort(), [1, 2, 3, 4, 5]);
+});
+
+test('quiz option shuffling keeps the correct answer', () => {
+  let seed = 7;
+  const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const question of QUIZ_QUESTIONS) {
+    const mixed = shuffleOptions(question, rng);
+    assert.equal(mixed.options[mixed.answer], question.options[question.answer], question.id);
+    assert.deepEqual([...mixed.options].sort(), [...question.options].sort());
+  }
+  for (const topic of QUIZ_TOPICS) {
+    const round = pickQuizRound(5, rng, topic.id);
+    assert.ok(round.length >= 5, topic.id);
+    assert.ok(round.every((question) => question.topic === topic.id));
+  }
+});
+
+test('dhikr journeys are well formed', () => {
+  const kinds = new Set(['garden', 'tree', 'heart', 'scale', 'burden']);
+  assert.equal(new Set(JOURNEYS.map((journey) => journey.id)).size, JOURNEYS.length);
+  for (const journey of JOURNEYS) {
+    assert.ok(kinds.has(journey.scene), journey.id);
+    assert.ok(journey.phases.length > 0, journey.id);
+    assert.ok(totalCount(journey) > 0, journey.id);
+    assert.ok(journey.intro.source.length > 0 && journey.outro.text.length > 0, journey.id);
+    for (const phase of journey.phases) {
+      assert.ok(Number.isInteger(phase.count) && phase.count > 0, `${journey.id}:${phase.label}`);
+      assert.match(phase.arabic, /[\u0600-\u06FF]/);
+      assert.doesNotMatch(phase.transliteration, /[\u0400-\u04FF]/);
+    }
+  }
+  const burden = JOURNEYS.find((journey) => journey.id === 'gunoh-yuki');
+  assert.equal(burden && totalCount(burden), 100);
 });

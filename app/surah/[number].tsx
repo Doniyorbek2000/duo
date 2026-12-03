@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
-import { ActivityIndicator, FlatList, Pressable, Share, StyleSheet, Text, View, type ViewToken } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, Share, StyleSheet, Text, View, type ListViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, ArabicText } from '@/components/AppText';
 import { OrnamentBadge, StarField } from '@/components/Decor';
@@ -130,8 +130,8 @@ export default function SurahScreen() {
     listRef.current?.scrollToIndex({ index: player.currentAyah - 1, animated: true, viewPosition: 0.2 });
   }, [player.currentAyah]);
 
-  const onViewable = useRef(({ viewableItems }: { viewableItems: ViewToken<Ayah>[] }) => {
-    const first = viewableItems.find((token) => token.isViewable)?.item;
+  const onViewable = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+    const first = viewableItems.find((token) => token.isViewable)?.item as Ayah | undefined;
     if (first) setLastRead(first.surah, first.number);
   }).current;
 

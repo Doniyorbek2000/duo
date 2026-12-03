@@ -2,12 +2,13 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, type Href } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText, ArabicText } from '@/components/AppText';
 import { MosqueSilhouette, StarField } from '@/components/Decor';
+import { JourneyCard } from '@/components/JourneyCard';
 import { Card, Screen, SectionTitle, type IconName } from '@/components/ui';
 import { DUAS } from '@/data/duas';
-import { ISTIGHFAR } from '@/data/istighfar';
+import { JOURNEYS } from '@/data/journeys';
 import { DAILY_AYAHS, getAyahRange, getSurah } from '@/data/quran';
 import { computeStreak, dayOfYearIndex } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
@@ -167,7 +168,7 @@ export default function HomeScreen() {
         ))}
       </View>
 
-      <Pressable accessibilityRole="button" onPress={go(`/istighfar/${ISTIGHFAR[1]?.id ?? 'ajirna'}`)} style={styles.featureWrap}>
+      <Pressable accessibilityRole="button" onPress={go('/journey/olovdan-bogga')} style={styles.featureWrap}>
         <LinearGradient
           colors={['#6B1E0E', '#A8461C', '#3C6B3A', '#1E6B50']}
           locations={[0, 0.35, 0.7, 1]}
@@ -191,6 +192,13 @@ export default function HomeScreen() {
           </View>
         </LinearGradient>
       </Pressable>
+
+      <SectionTitle title="Zikr sayohatlari" action="Barchasi" onAction={go('/journey')} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.carousel} contentContainerStyle={styles.carouselContent}>
+        {JOURNEYS.filter((journey) => journey.id !== 'olovdan-bogga').map((journey) => (
+          <JourneyCard key={journey.id} journey={journey} compact />
+        ))}
+      </ScrollView>
 
       {lastRead && lastReadSurah ? (
         <>
@@ -297,6 +305,8 @@ const styles = StyleSheet.create({
   gridItem: { width: '25%', alignItems: 'center', gap: 6 },
   gridIcon: { width: 54, height: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   featureWrap: { marginTop: SPACE.xl, borderRadius: RADIUS.xl, overflow: 'hidden' },
+  carousel: { marginHorizontal: -SPACE.lg },
+  carouselContent: { gap: SPACE.md, paddingHorizontal: SPACE.lg },
   feature: { flexDirection: 'row', alignItems: 'center', padding: SPACE.xl, gap: SPACE.lg },
   featureOverline: { color: '#FFE3B0' },
   featureTitle: { color: '#FFFFFF', marginTop: 4 },

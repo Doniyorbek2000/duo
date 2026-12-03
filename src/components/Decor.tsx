@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { memo, useMemo } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Pattern, Rect, Stop } from 'react-native-svg';
@@ -109,7 +110,7 @@ export const Lanterns = memo(function Lanterns({ height = 110 }: { height?: numb
 });
 
 /** Small 8-pointed star ornament (rub el hizb shape) used as a list number badge. */
-export function OrnamentBadge({ size = 40, color, children }: { size?: number; color?: string; children?: React.ReactNode }) {
+export function OrnamentBadge({ size = 40, color, children }: { size?: number; color?: string; children?: ReactNode }) {
   const palette = usePalette();
   const stroke = color ?? palette.gold;
   return (

@@ -1,5 +1,5 @@
 import type { SceneKind } from '@/components/scenes/types';
-import { getIstighfar } from './istighfar';
+import type { IconName } from '@/components/ui';
 
 export interface JourneyPhase {
   label: string;
@@ -20,7 +20,7 @@ export interface Journey {
   subtitle: string;
   scene: SceneKind;
   variant?: string;
-  icon: string;
+  icon: IconName;
   gradient: readonly [string, string, string];
   phases: readonly JourneyPhase[];
   intro: JourneyQuote;
@@ -168,33 +168,6 @@ export const JOURNEYS: readonly Journey[] = [
 
 export function getJourney(id: string): Journey | undefined {
   return JOURNEYS.find((journey) => journey.id === id);
-}
-
-/** Istig'for formulas become single-phase journeys (garden scene, heart for plain istig'for). */
-export function journeyForIstighfar(formulaId: string): Journey | undefined {
-  const formula = getIstighfar(formulaId);
-  if (!formula) return undefined;
-  const heart = formula.id === 'astagfirulloh' || formula.id === 'tub-alayya';
-  return {
-    id: `istighfar-${formula.id}`,
-    title: formula.title,
-    subtitle: formula.meaning,
-    scene: heart ? 'heart' : 'garden',
-    variant: heart ? 'polish' : undefined,
-    icon: 'water',
-    gradient: ['#6B1E0E', '#A8461C', '#1E6B50'],
-    phases: [
-      {
-        label: "Istig'for",
-        arabic: formula.arabic,
-        transliteration: formula.transliteration,
-        meaning: formula.meaning,
-        count: formula.target,
-      },
-    ],
-    intro: { text: formula.virtue, source: formula.source },
-    outro: { text: "Alloh istig'foringizni qabul qilsin va gunohlaringizni kechirsin.", source: formula.source },
-  };
 }
 
 export function totalCount(journey: Journey): number {
