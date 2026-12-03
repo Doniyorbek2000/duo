@@ -126,3 +126,5 @@ export const DAILY_AYAHS: readonly QuranRef[] = [
   { surah: 93, from: 3, to: 5 },
   { surah: 103, from: 1, to: 3 },
 ];
+
+export { JUZ_STARTS } from './juz';

@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import type { ComponentProps, ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { GeometricPattern } from '@/components/Decor';
 import { haptic } from '@/lib/haptics';
+import { CONTENT_MAX_WIDTH } from '@/lib/useLayout';
 import { RADIUS, SPACE, usePalette } from '@/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -40,14 +41,14 @@ export function Screen({
       {scroll ? (
         <ScrollView
           {...scrollProps}
-          contentContainerStyle={[padding, contentStyle]}
+          contentContainerStyle={[padding, styles.centered, contentStyle]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.flex, padding, contentStyle]}>{children}</View>
+        <View style={[styles.flex, padding, styles.centered, contentStyle]}>{children}</View>
       )}
     </View>
   );
@@ -290,6 +291,46 @@ export function EmptyState({ icon, title, message }: { icon: IconName; title: st
   );
 }
 
+export function ToggleRow({
+  label,
+  hint,
+  value,
+  onChange,
+  disabled = false,
+}: {
+  label: string;
+  hint?: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+  disabled?: boolean;
+}) {
+  const palette = usePalette();
+  return (
+    <View style={[styles.toggle, disabled && styles.disabled]}>
+      <View style={styles.flex}>
+        <AppText variant="bodyStrong">{label}</AppText>
+        {hint ? (
+          <AppText variant="caption" tone="muted">
+            {hint}
+          </AppText>
+        ) : null}
+      </View>
+      <Switch
+        value={value}
+        disabled={disabled}
+        accessibilityLabel={label}
+        onValueChange={(next) => {
+          haptic.selection();
+          onChange(next);
+        }}
+        trackColor={{ false: palette.border, true: palette.emerald }}
+        thumbColor={value ? palette.goldSoft : palette.textFaint}
+        ios_backgroundColor={palette.border}
+      />
+    </View>
+  );
+}
+
 export function Divider() {
   const palette = usePalette();
   return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.border, marginVertical: SPACE.md }} />;
@@ -297,6 +338,9 @@ export function Divider() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  centered: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
+  disabled: { opacity: 0.45 },
   header: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, marginBottom: SPACE.lg, minHeight: 44 },
   headerText: { flex: 1 },
   iconButton: { alignItems: 'center', justifyContent: 'center', borderWidth: 1 },

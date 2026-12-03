@@ -11,6 +11,7 @@ import { JOURNEYS } from '@/data/journeys';
 import { DHIKR_PRESETS, getPreset } from '@/data/dhikr';
 import { formatDuration } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
+import { CONTENT_MAX_WIDTH } from '@/lib/useLayout';
 import { useScreenAwake } from '@/lib/useScreenAwake';
 import { useAppStore, useTodayCount } from '@/store/useAppStore';
 import { FONTS, RADIUS, SPACE, usePalette } from '@/theme';
@@ -39,7 +40,7 @@ function filledBeads(count: number, target: number): number {
 export default function TasbehScreen() {
   useScreenAwake('tasbeh');
   const palette = usePalette();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const tasbih = useAppStore((state) => state.tasbih);
   const setTasbih = useAppStore((state) => state.setTasbih);
   const recordDhikr = useAppStore((state) => state.recordDhikr);
@@ -49,7 +50,7 @@ export default function TasbehScreen() {
   const todayCount = useTodayCount();
   const preset = getPreset(tasbih.presetId);
   const target = preset.id === 'erkin' ? tasbih.customTarget : preset.target;
-  const ringSize = Math.min(width - SPACE.lg * 2, 340);
+  const ringSize = Math.min(Math.min(width, CONTENT_MAX_WIDTH) - SPACE.lg * 2, Math.min(width, height) >= 600 ? 460 : 340);
 
   const [sessionStart, setSessionStart] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);

@@ -77,6 +77,9 @@ function toSceneX(x: number, width: number, height: number): number {
 export function JourneyPlayer({ journey }: { journey: Journey }) {
   useScreenAwake(`journey-${journey.id}`);
   const { width, height } = useWindowDimensions();
+  // Scenes are painted for a tall portrait stage; on tablets and landscape keep that shape centred.
+  const stageWidth = Math.min(width, Math.round(height * 0.6));
+  const stageLeft = (width - stageWidth) / 2;
   const insets = useSafeAreaInsets();
   const recordDhikr = useAppStore((state) => state.recordDhikr);
   const completeJourney = useAppStore((state) => state.completeJourney);
@@ -138,7 +141,7 @@ export function JourneyPlayer({ journey }: { journey: Journey }) {
     if (startedAt === null) setStartedAt(now);
     setDone(next);
     setPulseKey((key) => key + 1);
-    setTapX(toSceneX(event.nativeEvent.locationX ?? width / 2, width, height));
+    setTapX(toSceneX((event.nativeEvent.locationX ?? width / 2) - stageLeft, stageWidth, height));
     recordDhikr(1);
     bump.value = withSequence(withTiming(1.16, { duration: 70 }), withTiming(1, { duration: 160 }));
 
@@ -173,9 +176,13 @@ export function JourneyPlayer({ journey }: { journey: Journey }) {
 
   return (
     <View style={styles.root}>
-      <Scene progress={progress} pulseKey={pulseKey} tapX={tapX} variant={journey.variant} />
-
-      <LinearGradient colors={scrim} style={[styles.topScrim, { height: insets.top + 330 }]} pointerEvents="none" />
+      {stageWidth < width ? (
+        <LinearGradient colors={[journey.gradient[0], '#040806', journey.gradient[0]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      ) : null}
+      <View style={[styles.stage, { left: stageLeft, width: stageWidth }]} pointerEvents="none">
+        <Scene progress={progress} pulseKey={pulseKey} tapX={tapX} variant={journey.variant} />
+        <LinearGradient colors={scrim} style={[styles.topScrim, { height: insets.top + 330 }]} />
+      </View>
 
       <Pressable
         accessibilityRole="button"
@@ -185,7 +192,7 @@ export function JourneyPlayer({ journey }: { journey: Journey }) {
         disabled={stage !== 'active'}
       />
 
-      <View style={[styles.top, { paddingTop: insets.top + SPACE.sm }]} pointerEvents="box-none">
+      <View style={[styles.top, { paddingTop: insets.top + SPACE.sm, left: stageLeft, width: stageWidth }]} pointerEvents="box-none">
         <View style={styles.bar} pointerEvents="box-none">
           <GlassButton icon="close" label="Yopish" onPress={close} tone={tone} />
           <View style={styles.barTitle} pointerEvents="none">
@@ -451,8 +458,9 @@ function DoneOverlay({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000000' },
   flex: { flex: 1 },
+  stage: { position: 'absolute', top: 0, bottom: 0, overflow: 'hidden' },
   topScrim: { position: 'absolute', top: 0, left: 0, right: 0 },
-  top: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: SPACE.lg },
+  top: { position: 'absolute', top: 0, paddingHorizontal: SPACE.lg },
   bar: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
   barTitle: { flex: 1, alignItems: 'center' },
   glass: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, type TextProps, type TextStyle } from 'react-native';
 import { FONTS, usePalette } from '@/theme';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -52,7 +52,9 @@ interface ArabicTextProps extends TextProps {
 export function ArabicText({ size = 26, quran = false, tone = 'default', center = true, style, ...rest }: ArabicTextProps) {
   const palette = usePalette();
   const scale = useAppStore((state) => state.settings.arabicScale);
-  const fontSize = size * scale;
+  const { width, height } = useWindowDimensions();
+  const tabletBoost = Math.min(width, height) >= 600 ? 1.15 : 1;
+  const fontSize = size * scale * tabletBoost;
   const color = tone === 'gold' ? palette.goldSoft : tone === 'muted' ? palette.textMuted : palette.text;
   return (
     <Text

@@ -2,12 +2,32 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { dayKey, pruneDaily } from '@/lib/dates';
-import type { PrayerMethodId } from '@/lib/prayer';
+import type { PrayerKey, PrayerMethodId } from '@/lib/prayer';
 import { DEFAULT_CITY_ID } from '@/lib/prayer';
 import type { Script } from '@/lib/translit';
 
 export type ThemePreference = 'system' | 'dark' | 'light';
 export type BeadSkin = 'wood' | 'jade' | 'lapis' | 'pearl' | 'gold' | 'crystal' | 'oltu';
+export type LocationMode = 'city' | 'gps';
+export type NotifiedPrayer = Exclude<PrayerKey, 'sunrise'>;
+
+export interface GpsLocation {
+  latitude: number;
+  longitude: number;
+  label: string;
+  /** Minutes east of UTC at the time the location was captured. */
+  utcOffset: number;
+  updatedAt: number;
+}
+
+export interface NotificationSettings {
+  enabled: boolean;
+  prayers: Record<NotifiedPrayer, boolean>;
+  /** Remind this many minutes before the prayer time (0 = at the time). */
+  leadMinutes: number;
+  morningAdhkar: boolean;
+  eveningAdhkar: boolean;
+}
 
 export interface Settings {
   script: Script;
@@ -23,6 +43,9 @@ export interface Settings {
   hijriOffset: number;
   haptics: boolean;
   beadSkin: BeadSkin;
+  locationMode: LocationMode;
+  gpsLocation: GpsLocation | null;
+  notifications: NotificationSettings;
 }
 
 export interface AyahPointer {
@@ -51,6 +74,7 @@ export interface Stats {
 
 interface AppState {
   hasHydrated: boolean;
+  onboarded: boolean;
   settings: Settings;
   lastRead: AyahPointer | null;
   bookmarks: AyahPointer[];
@@ -59,6 +83,8 @@ interface AppState {
   stats: Stats;
 
   setHydrated: (value: boolean) => void;
+  completeOnboarding: () => void;
+  updateNotifications: (patch: Partial<NotificationSettings>) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   setLastRead: (surah: number, ayah: number) => void;
   toggleBookmark: (surah: number, ayah: number) => void;
@@ -86,6 +112,15 @@ export const DEFAULT_SETTINGS: Settings = {
   hijriOffset: 0,
   haptics: true,
   beadSkin: 'jade',
+  locationMode: 'city',
+  gpsLocation: null,
+  notifications: {
+    enabled: false,
+    prayers: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
+    leadMinutes: 0,
+    morningAdhkar: true,
+    eveningAdhkar: true,
+  },
 };
 
 const EMPTY_STATS: Stats = {
@@ -105,6 +140,7 @@ export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
       hasHydrated: false,
+      onboarded: false,
       settings: DEFAULT_SETTINGS,
       lastRead: null,
       bookmarks: [],
@@ -113,6 +149,13 @@ export const useAppStore = create<AppState>()(
       stats: EMPTY_STATS,
 
       setHydrated: (value) => set({ hasHydrated: value }),
+
+      completeOnboarding: () => set({ onboarded: true }),
+
+      updateNotifications: (patch) =>
+        set((state) => ({
+          settings: { ...state.settings, notifications: { ...state.settings.notifications, ...patch } },
+        })),
 
       updateSettings: (patch) => set((state) => ({ settings: { ...state.settings, ...patch } })),
 
@@ -176,6 +219,7 @@ export const useAppStore = create<AppState>()(
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
+        onboarded: state.onboarded,
         settings: state.settings,
         lastRead: state.lastRead,
         bookmarks: state.bookmarks,
@@ -185,10 +229,20 @@ export const useAppStore = create<AppState>()(
       }),
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<AppState>;
+        const savedSettings: Partial<Settings> = saved.settings ?? {};
+        const savedNotifications: Partial<NotificationSettings> = savedSettings.notifications ?? {};
         return {
           ...current,
           ...saved,
-          settings: { ...DEFAULT_SETTINGS, ...(saved.settings ?? {}) },
+          settings: {
+            ...DEFAULT_SETTINGS,
+            ...savedSettings,
+            notifications: {
+              ...DEFAULT_SETTINGS.notifications,
+              ...savedNotifications,
+              prayers: { ...DEFAULT_SETTINGS.notifications.prayers, ...(savedNotifications.prayers ?? {}) },
+            },
+          },
           stats: { ...EMPTY_STATS, ...(saved.stats ?? {}) },
         };
       },

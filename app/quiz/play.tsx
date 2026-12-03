@@ -11,6 +11,7 @@ import { IconButton, PrimaryButton } from '@/components/ui';
 import { QUIZ_TOPICS, isQuizTopic, pickQuizRound, type QuizTopic } from '@/data/quiz';
 import type { QuizQuestion } from '@/data/types';
 import { haptic } from '@/lib/haptics';
+import { CONTENT_MAX_WIDTH } from '@/lib/useLayout';
 import { useAppStore } from '@/store/useAppStore';
 import { FONTS, ForcePalette, RADIUS, SPACE } from '@/theme';
 
@@ -360,7 +361,7 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ scale: 0.98 }] },
   lanterns: { position: 'absolute', left: 0, right: 0, opacity: 0.85 },
   mosque: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.lg },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.lg, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   topCenter: { flex: 1, alignItems: 'center' },
   scorePill: {
     flexDirection: 'row',
@@ -372,7 +373,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     backgroundColor: 'rgba(0,0,0,0.2)',
   },
-  body: { paddingHorizontal: SPACE.lg, paddingTop: SPACE.xl, gap: SPACE.lg },
+  body: { paddingHorizontal: SPACE.lg, paddingTop: SPACE.xl, gap: SPACE.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
   timerRow: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
   timerTrack: { flex: 1, height: 6, borderRadius: 3, overflow: 'hidden' },
   timerFill: { height: 6, borderRadius: 3 },
@@ -409,7 +410,7 @@ const styles = StyleSheet.create({
   explanationHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   explanationText: { color: 'rgba(255,255,255,0.86)' },
   nextButton: { marginTop: SPACE.sm },
-  result: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.xl, gap: SPACE.lg },
+  result: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.xl, gap: SPACE.lg, width: '100%', maxWidth: 560, alignSelf: 'center' },
   trophy: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
   stars: { flexDirection: 'row', gap: SPACE.sm },
   resultText: { gap: SPACE.sm, alignItems: 'center' },

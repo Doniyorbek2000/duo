@@ -15,7 +15,6 @@ import { haptic } from '@/lib/haptics';
 import { formatGregorian, formatHijri, toHijri, weekdayName } from '@/lib/hijri';
 import {
   computeToday,
-  findCity,
   findNextPrayer,
   formatCityTime,
   formatCountdown,
@@ -23,6 +22,7 @@ import {
   PRAYER_ORDER,
 } from '@/lib/prayer';
 import { toScript } from '@/lib/translit';
+import { useActiveCity } from '@/lib/location';
 import { useNow } from '@/lib/useNow';
 import { useAppStore, useTodayCount } from '@/store/useAppStore';
 import { RADIUS, SPACE, usePalette } from '@/theme';
@@ -52,7 +52,7 @@ export default function HomeScreen() {
   const lastRead = useAppStore((state) => state.lastRead);
   const stats = useAppStore((state) => state.stats);
   const todayCount = useTodayCount();
-  const city = findCity(settings.cityId);
+  const city = useActiveCity();
   const next = findNextPrayer(city, settings.prayerMethod, now);
   const today = computeToday(city, settings.prayerMethod, now);
   const hijri = toHijri(now, settings.hijriOffset);

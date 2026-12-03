@@ -7,6 +7,7 @@ import { DIVINE_NAMES } from '../../src/data/names.ts';
 import { QUIZ_QUESTIONS, QUIZ_TOPICS, pickQuizRound, shuffle, shuffleOptions } from '../../src/data/quiz.ts';
 import { DHIKR_PRESETS } from '../../src/data/dhikr.ts';
 import { JOURNEYS, totalCount } from '../../src/data/journeys.ts';
+import { JUZ_STARTS } from '../../src/data/juz.ts';
 import { SURAHS } from '../../src/data/surahs.generated.ts';
 
 const loadRows = (surah: number): [string, string][] =>
@@ -94,4 +95,16 @@ test('dhikr journeys are well formed', () => {
   }
   const burden = JOURNEYS.find((journey) => journey.id === 'gunoh-yuki');
   assert.equal(burden && totalCount(burden), 100);
+});
+
+test('juz starts are ordered and inside their surahs', () => {
+    assert.equal(JUZ_STARTS.length, 30);
+  let previous = 0;
+  for (const start of JUZ_STARTS) {
+    const surah = SURAHS[start.surah - 1];
+    assert.ok(surah && start.ayah >= 1 && start.ayah <= surah.ayahCount, `juz ${start.juz}`);
+    const position = start.surah * 1000 + start.ayah;
+    assert.ok(position > previous, `juz ${start.juz} order`);
+    previous = position;
+  }
 });

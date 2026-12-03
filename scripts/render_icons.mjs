@@ -80,6 +80,7 @@ const outputs = [
   { file: 'adaptive-icon-mono.png', size: 1024, markup: svg(emblem({ scale: 0.82, mono: true }), false), transparent: true },
   { file: 'splash-icon.png', size: 1024, markup: svg(emblem({ scale: 1.2 }), false), transparent: true },
   { file: 'favicon.png', size: 96, markup: svg(emblem({ scale: 1.12 })), transparent: false },
+  { file: 'notification-icon.png', size: 96, markup: svg(emblem({ scale: 1.14, mono: true }), false), transparent: true },
 ];
 
 await mkdir(assets, { recursive: true });

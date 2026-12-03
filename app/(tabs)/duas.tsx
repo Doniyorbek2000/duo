@@ -9,11 +9,13 @@ import { DUAS, DUA_CATEGORIES } from '@/data/duas';
 import { ISTIGHFAR } from '@/data/istighfar';
 import { normalizeQuery } from '@/data/quran';
 import { haptic } from '@/lib/haptics';
+import { useLayout } from '@/lib/useLayout';
 import { useAppStore } from '@/store/useAppStore';
 import { FONTS, RADIUS, SPACE, usePalette } from '@/theme';
 
 export default function DuasScreen() {
   const palette = usePalette();
+  const { isTablet } = useLayout();
   const [query, setQuery] = useState('');
   const favoriteIds = useAppStore((state) => state.favoriteDuas);
 
@@ -112,6 +114,7 @@ export default function DuasScreen() {
                 }}
                 style={({ pressed }) => [
                   styles.tile,
+                  isTablet && styles.tileTablet,
                   { backgroundColor: palette.surface, borderColor: palette.border },
                   pressed && { opacity: 0.85 },
                 ]}
@@ -180,6 +183,7 @@ const styles = StyleSheet.create({
   light: { color: '#FFF3E6' },
   lightMuted: { color: 'rgba(255, 230, 205, 0.75)' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: SPACE.md },
+  tileTablet: { width: '32.3%' },
   tile: { width: '48.5%', borderRadius: RADIUS.lg, borderWidth: 1, padding: SPACE.md, gap: 2 },
   tileIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: SPACE.sm },
   count: { marginTop: 4 },

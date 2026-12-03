@@ -17,12 +17,16 @@ import { useEffect, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { configureNotificationHandler } from '@/lib/notifications';
+import { useOrientationPolicy } from '@/lib/useLayout';
+import { useReminderSync } from '@/lib/useReminderSync';
 import { useAppStore } from '@/store/useAppStore';
 import { usePalette } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch((error: unknown) => {
   console.warn('[duo] splash screen control unavailable', error);
 });
+configureNotificationHandler();
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return (
@@ -52,6 +56,8 @@ export default function RootLayout() {
   const hydrated = useAppStore((state) => state.hasHydrated);
   const palette = usePalette();
   const ready = (fontsLoaded || fontError !== null) && hydrated;
+  useOrientationPolicy();
+  useReminderSync(ready);
 
   useEffect(() => {
     if (fontError) console.warn('[duo] font loading failed, falling back to system fonts', fontError);
@@ -103,6 +109,7 @@ export default function RootLayout() {
             <Stack.Screen name="journey/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="names/index" options={{ animation: 'fade' }} />
             <Stack.Screen name="quiz/play" options={{ animation: 'fade', gestureEnabled: false }} />
+            <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
           </Stack>
         </ThemeProvider>
       </SafeAreaProvider>

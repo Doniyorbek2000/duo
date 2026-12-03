@@ -11,6 +11,7 @@ import { BISMILLAH, getSurah, getSurahAyahs, needsBismillahHeader, type Ayah } f
 import { getReciter } from '@/data/reciters';
 import { splitCommentary } from '@/lib/commentary';
 import { haptic } from '@/lib/haptics';
+import { CONTENT_MAX_WIDTH } from '@/lib/useLayout';
 import { toScript, type Script } from '@/lib/translit';
 import { useAyahPlayer } from '@/lib/useAyahPlayer';
 import { useAppStore } from '@/store/useAppStore';
@@ -211,7 +212,7 @@ export default function SurahScreen() {
           listRef.current?.scrollToOffset({ offset: index * averageItemLength, animated: false });
           setTimeout(() => listRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0.1 }), 250);
         }}
-        contentContainerStyle={{ paddingHorizontal: SPACE.lg, paddingBottom: 140 + insets.bottom }}
+        contentContainerStyle={[styles.listContent, { paddingBottom: 140 + insets.bottom }]}
         ListHeaderComponent={
           <View style={styles.heroWrap}>
             <LinearGradient
@@ -311,6 +312,7 @@ export default function SurahScreen() {
 }
 
 const styles = StyleSheet.create({
+  listContent: { paddingHorizontal: SPACE.lg, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   flex: { flex: 1 },
   topBar: {
     flexDirection: 'row',
@@ -336,8 +338,9 @@ const styles = StyleSheet.create({
   navButton: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 16, paddingVertical: 10 },
   player: {
     position: 'absolute',
-    left: SPACE.lg,
-    right: SPACE.lg,
+    alignSelf: 'center',
+    width: '92%',
+    maxWidth: 560,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACE.lg,

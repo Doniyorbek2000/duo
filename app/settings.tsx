@@ -2,14 +2,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, ArabicText } from '@/components/AppText';
 import { BeadSkinPicker } from '@/components/BeadSkinPicker';
-import { Card, Chip, Header, Screen, SectionTitle, type IconName } from '@/components/ui';
+import { Card, Chip, Header, Screen, SectionTitle, ToggleRow, type IconName } from '@/components/ui';
 import { BISMILLAH } from '@/data/quran';
 import { RECITERS } from '@/data/reciters';
 import { haptic } from '@/lib/haptics';
-import { findCity, PRAYER_METHODS } from '@/lib/prayer';
+import { useActiveCity } from '@/lib/location';
+import { PRAYER_METHODS } from '@/lib/prayer';
 import { toScript } from '@/lib/translit';
 import { useAppStore, type Settings, type ThemePreference } from '@/store/useAppStore';
 import { RADIUS, SPACE, usePalette } from '@/theme';
@@ -73,32 +74,6 @@ function Stepper({
   );
 }
 
-function ToggleRow({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (value: boolean) => void }) {
-  const palette = usePalette();
-  return (
-    <View style={styles.toggle}>
-      <View style={styles.flex}>
-        <AppText variant="bodyStrong">{label}</AppText>
-        {hint ? (
-          <AppText variant="caption" tone="muted">
-            {hint}
-          </AppText>
-        ) : null}
-      </View>
-      <Switch
-        value={value}
-        onValueChange={(next) => {
-          haptic.selection();
-          onChange(next);
-        }}
-        trackColor={{ false: palette.border, true: palette.emerald }}
-        thumbColor={value ? palette.goldSoft : palette.textFaint}
-        ios_backgroundColor={palette.border}
-      />
-    </View>
-  );
-}
-
 function LinkRow({ icon, label, value, onPress }: { icon: IconName; label: string; value: string; onPress: () => void }) {
   const palette = usePalette();
   return (
@@ -146,6 +121,7 @@ export default function SettingsScreen() {
   const updateSettings = useAppStore((state) => state.updateSettings);
   const resetStats = useAppStore((state) => state.resetStats);
   const set = <K extends keyof Settings>(key: K) => (value: Settings[K]) => updateSettings({ [key]: value } as Pick<Settings, K>);
+  const activeCity = useActiveCity();
   const method = PRAYER_METHODS.find((item) => item.id === settings.prayerMethod);
   const version = Constants.expoConfig?.version ?? '1.0.0';
 
@@ -232,7 +208,7 @@ export default function SettingsScreen() {
 
       <SectionTitle title="Namoz va taqvim" />
       <Group>
-        <LinkRow icon="location" label="Shahar" value={findCity(settings.cityId).name} onPress={() => router.push('/prayer')} />
+        <LinkRow icon="location" label="Shahar" value={activeCity.name} onPress={() => router.push('/prayer')} />
         <LinkRow icon="calculator" label="Hisoblash usuli" value={method?.label ?? ''} onPress={() => router.push('/prayer')} />
         <Stepper
           label="Hijriy sana tuzatish"
@@ -329,7 +305,6 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
   stepButton: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   stepValue: { minWidth: 48, textAlign: 'center', fontVariant: ['tabular-nums'] },
-  toggle: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
   link: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingVertical: 4 },
   linkValue: { maxWidth: '45%' },
   radio: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingVertical: 4 },

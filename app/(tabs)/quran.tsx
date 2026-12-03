@@ -6,13 +6,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, ArabicText } from '@/components/AppText';
 import { GeometricPattern, OrnamentBadge } from '@/components/Decor';
 import { Chip } from '@/components/ui';
-import { searchSurahs } from '@/data/quran';
+import { getSurah, JUZ_STARTS, searchSurahs } from '@/data/quran';
 import type { SurahMeta } from '@/data/types';
 import { haptic } from '@/lib/haptics';
+import { CONTENT_MAX_WIDTH } from '@/lib/useLayout';
 import { useAppStore } from '@/store/useAppStore';
 import { FONTS, RADIUS, SPACE, usePalette } from '@/theme';
 
-type Filter = 'all' | 'makka' | 'madina';
+type Filter = 'all' | 'makka' | 'madina' | 'juz';
+type JuzItem = (typeof JUZ_STARTS)[number];
+type Row = { kind: 'surah'; surah: SurahMeta } | { kind: 'juz'; juz: JuzItem };
 
 export default function QuranScreen() {
   const palette = usePalette();
@@ -21,12 +24,50 @@ export default function QuranScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const lastRead = useAppStore((state) => state.lastRead);
 
-  const data = useMemo(() => {
+  const data = useMemo<Row[]>(() => {
+    if (filter === 'juz') {
+      const needle = query.trim();
+      return JUZ_STARTS.filter((item) => !needle || String(item.juz) === needle || getSurah(item.surah)?.nameUz.toLowerCase().includes(needle.toLowerCase())).map(
+        (juz) => ({ kind: 'juz', juz }),
+      );
+    }
     const found = searchSurahs(query);
-    return filter === 'all' ? found : found.filter((surah) => surah.revelation === filter);
+    return (filter === 'all' ? found : found.filter((surah) => surah.revelation === filter)).map((surah) => ({ kind: 'surah', surah }));
   }, [query, filter]);
 
-  const renderItem = ({ item }: { item: SurahMeta }) => {
+  const renderJuz = (item: JuzItem) => {
+    const surah = getSurah(item.surah);
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${item.juz}-pora`}
+        onPress={() => {
+          haptic.selection();
+          router.push(`/surah/${item.surah}?ayah=${item.ayah}`);
+        }}
+        style={({ pressed }) => [styles.row, { borderBottomColor: palette.border }, pressed && { backgroundColor: palette.surface }]}
+      >
+        <OrnamentBadge size={42}>
+          <AppText variant="label" tone="gold">
+            {item.juz}
+          </AppText>
+        </OrnamentBadge>
+        <View style={styles.rowText}>
+          <AppText variant="heading">{item.juz}-pora</AppText>
+          <AppText variant="caption" tone="muted">
+            {surah?.nameUz ?? ''} surasi, {item.ayah}-oyatdan
+          </AppText>
+        </View>
+        <ArabicText quran size={18} tone="gold" center={false} style={styles.arabicName}>
+          {`الجزء ${item.juz.toLocaleString('ar-EG')}`}
+        </ArabicText>
+      </Pressable>
+    );
+  };
+
+  const renderItem = ({ item: row }: { item: Row }) => {
+    if (row.kind === 'juz') return renderJuz(row.juz);
+    const item = row.surah;
     const isLast = lastRead?.surah === item.number;
     return (
       <Pressable
@@ -68,18 +109,18 @@ export default function QuranScreen() {
       <GeometricPattern opacity={palette.mode === 'dark' ? 0.035 : 0.05} />
       <FlatList
         data={data}
-        keyExtractor={(item) => String(item.number)}
+        keyExtractor={(row) => (row.kind === 'surah' ? `s${row.surah.number}` : `j${row.juz.juz}`)}
         renderItem={renderItem}
         initialNumToRender={16}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: insets.top + SPACE.sm, paddingBottom: SPACE.xxl, paddingHorizontal: SPACE.lg }}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + SPACE.sm }]}
         ListHeaderComponent={
           <View>
             <AppText variant="overline" tone="gold">
               Qur'oni Karim
             </AppText>
             <AppText variant="display" style={styles.title}>
-              114 sura
+              {filter === 'juz' ? '30 pora' : '114 sura'}
             </AppText>
             <AppText variant="caption" tone="muted">
               Arabcha matn, Shayx Muhammad Sodiq Muhammad Yusuf tarjimasi va izohlari, qorilar tilovati
@@ -89,7 +130,7 @@ export default function QuranScreen() {
               <TextInput
                 value={query}
                 onChangeText={setQuery}
-                placeholder="Sura nomi yoki raqami"
+                placeholder={filter === 'juz' ? 'Pora raqami yoki sura nomi' : 'Sura nomi yoki raqami'}
                 placeholderTextColor={palette.textFaint}
                 style={[styles.input, { color: palette.text }]}
                 autoCorrect={false}
@@ -107,6 +148,7 @@ export default function QuranScreen() {
               <Chip label="Barchasi" selected={filter === 'all'} onPress={() => setFilter('all')} />
               <Chip label="Makkiy" selected={filter === 'makka'} onPress={() => setFilter('makka')} />
               <Chip label="Madaniy" selected={filter === 'madina'} onPress={() => setFilter('madina')} />
+              <Chip label="Poralar" icon="layers" selected={filter === 'juz'} onPress={() => setFilter('juz')} />
             </View>
           </View>
         }
@@ -134,7 +176,8 @@ const styles = StyleSheet.create({
     height: 48,
   },
   input: { flex: 1, fontFamily: FONTS.uiMedium, fontSize: 15, height: 48 },
-  chips: { flexDirection: 'row', gap: SPACE.sm, marginTop: SPACE.md, marginBottom: SPACE.sm },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.sm, marginTop: SPACE.md, marginBottom: SPACE.sm },
+  content: { paddingBottom: SPACE.xxl, paddingHorizontal: SPACE.lg, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingVertical: SPACE.md, borderBottomWidth: StyleSheet.hairlineWidth },
   rowText: { flex: 1, gap: 2 },
   titleLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },

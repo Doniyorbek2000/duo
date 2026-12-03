@@ -21,6 +21,7 @@ import { Header, IconButton } from '@/components/ui';
 import { DIVINE_NAMES } from '@/data/names';
 import type { DivineName } from '@/data/types';
 import { haptic } from '@/lib/haptics';
+import { CONTENT_MAX_WIDTH } from '@/lib/useLayout';
 import { useScreenAwake } from '@/lib/useScreenAwake';
 import { useAppStore } from '@/store/useAppStore';
 import { FONTS, ForcePalette, RADIUS, SPACE, usePalette } from '@/theme';
@@ -143,7 +144,7 @@ function NamesWheel() {
   const indexRef = useRef(0);
   const visitedRef = useRef<Set<number>>(new Set([0]));
 
-  const size = Math.min(width - SPACE.lg * 2, height * 0.46, 380);
+  const size = Math.min(Math.min(width, CONTENT_MAX_WIDTH) - SPACE.lg * 2, height * 0.46, Math.min(width, height) >= 600 ? 520 : 380);
   const rotation = useSharedValue(0);
   const shimmer = useSharedValue(0);
   const calmWidth = useSharedValue(calm);
@@ -387,7 +388,7 @@ function NamesWheel() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#06140F' },
   flex: { flex: 1 },
-  padded: { paddingHorizontal: SPACE.lg },
+  padded: { paddingHorizontal: SPACE.lg, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   calmCard: {
     borderRadius: RADIUS.lg,
     borderWidth: 1,
@@ -414,7 +415,7 @@ const styles = StyleSheet.create({
   reflectionText: { color: 'rgba(244,239,225,0.9)', fontFamily: FONTS.displayItalic, fontSize: 16, lineHeight: 24 },
   controls: { marginTop: 'auto', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.lg },
   play: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 24, height: 52, borderRadius: RADIUS.pill },
-  grid: { paddingHorizontal: SPACE.lg, gap: SPACE.sm },
+  grid: { paddingHorizontal: SPACE.lg, gap: SPACE.sm, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   gridRow: { gap: SPACE.sm },
   cell: {
     flex: 1,
