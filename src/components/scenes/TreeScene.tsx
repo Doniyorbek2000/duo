@@ -158,7 +158,7 @@ export function TreeScene({ progress }: SceneProps) {
   }));
 
   return (
-    <Svg style={StyleSheet.absoluteFill} viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
       <Defs>
         <LinearGradient id="treeBg" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor="#24201B" />

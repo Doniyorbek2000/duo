@@ -166,8 +166,8 @@ function QuizPlay() {
       <LinearGradient colors={tokens.gradient} style={StyleSheet.absoluteFill} />
       <StarField count={quizStyle === 'lantern' ? 50 : 30} seed={quizStyle === 'lantern' ? 11 : 23} opacity={0.55} />
       {quizStyle === 'lantern' ? (
-        <View style={styles.lanterns} pointerEvents="none">
-          <Lanterns height={110} />
+        <View style={[styles.lanterns, { top: insets.top + 52 }]} pointerEvents="none">
+          <Lanterns height={90} />
         </View>
       ) : (
         <View style={styles.mosque} pointerEvents="none">
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#06211A' },
   white: { color: '#FFFFFF' },
   pressed: { transform: [{ scale: 0.98 }] },
-  lanterns: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0.9 },
+  lanterns: { position: 'absolute', left: 0, right: 0, opacity: 0.85 },
   mosque: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.lg },
   topCenter: { flex: 1, alignItems: 'center' },

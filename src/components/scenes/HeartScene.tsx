@@ -167,7 +167,7 @@ export function HeartScene({ progress, pulseKey, variant = 'polish' }: SceneProp
   }));
 
   return (
-    <Svg style={StyleSheet.absoluteFill} viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
       <Defs>
         <LinearGradient id="heartBg" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={bloom ? '#151915' : '#1D1915'} />
